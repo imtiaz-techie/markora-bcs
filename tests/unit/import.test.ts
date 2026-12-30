@@ -6,13 +6,13 @@ const HEAD = "id,subject,topic,question,option_a,option_b,option_c,option_d,corr
 const options = { A: "ঢাকা", B: "খুলনা", C: "সিলেট", D: "রাজশাহী" };
 
 describe("parseQuestionCsv", () => {
-  it("reads the bundled file: 50 questions, 10 subjects, Bangla intact", () => {
-    const { rows, issues } = parseQuestionCsv(readFileSync("data/sample-bcs-50-mcq.csv", "utf8"));
+  it("reads the official file: 50 questions, 10 subjects, Bangla intact", () => {
+    const { rows, issues } = parseQuestionCsv(readFileSync("data/MARKORA_BCS_50_MCQ_Dataset.csv", "utf8"));
     expect(issues).toEqual([]);
     expect(rows).toHaveLength(50);
     expect(new Set(rows.map((r) => r.subject)).size).toBe(10);
-    expect(rows[0].text).toBe("বাংলা সাহিত্যের প্রাচীনতম নিদর্শন কোনটি?".normalize("NFC"));
-    expect(rows[0].options.B).toBe("চর্যাপদ".normalize("NFC"));
+    expect(rows[0].text).toBe("‘গীতাঞ্জলি’ কাব্যগ্রন্থের রচয়িতা কে?".normalize("NFC"));
+    expect(rows[0].options.C).toBe("রবীন্দ্রনাথ ঠাকুর".normalize("NFC"));
   });
   it("accepts a BOM and quoted commas", () => {
     const { rows } = parseQuestionCsv(`\uFEFF${HEAD}1,S,T,"One, two?",a,b,c,d,b,"x, y"\n`);

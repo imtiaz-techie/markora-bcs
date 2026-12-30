@@ -12,7 +12,7 @@ Status: **Done** means implemented and covered by the test named. Suites: U = `t
 | 4 | Profile management | `/dashboard/profile`, `/dashboard/settings` | Done. Password change in I `auth`; the profile form has no automated test |
 | 5 | Plans, checkout, expiry, server-side limits | `src/server/subscriptions.ts` | Done. I `plans` |
 | 6 | CSV import, UTF-8, validation, no duplicates | `src/lib/question-import.ts`, `scripts/import-questions.ts` | Done. U `import`, I `admin` |
-| 6 | **Official dataset loaded** | `data/` | **Open.** File not supplied; 50 stand-in questions are used |
+| 6 | Official dataset loaded | `data/MARKORA_BCS_50_MCQ_Dataset.csv` | Done. 50 questions, 10 subjects. U `import` |
 | 6 | Answers hidden before submission | `publicQuestionSelect` | Done. I `exam` |
 | 7 | Two modes, navigation, review, palette | `src/components/exam-runner.tsx` | Done. B |
 | 7 | **Full Mock with 100 questions** | `src/server/exams.ts` | **Limited by the bank.** Uses all 50 without repeats |

@@ -2,9 +2,7 @@
 
 A mobile-first practice platform for the BCS Preliminary exam: timed mock exams with negative marking, results by subject and topic, a Mistake Vault for missed questions, and AI study help in Bangla and English.
 
-> **Two things to know first**
-> - **The official dataset is not in this repository.** `MARKORA_BCS_50_MCQ_Dataset.csv` was not available during development. The app ships with 50 stand-in questions in the same format, which no subject expert has reviewed. [Import the official file](#dataset-import) before relying on the content.
-> - **A Full Mock is set to 100 questions, but the bank holds 50.** The exam then uses all 50 once, out of 50 marks, and says so on screen. Questions are never repeated to reach 100. Add more questions and mocks grow to 100 by themselves.
+> **50-question limit:** a Full Mock is set to 100 questions, but the official dataset holds 50. The exam then uses all 50 once, out of 50 marks, and says so on screen. Questions are never repeated to reach 100. Add more questions and mocks grow to 100 by themselves.
 
 The [requirement checklist](docs/REQUIREMENTS.md) maps each part of the brief to its code and test.
 
@@ -113,11 +111,12 @@ The full schema is in [`prisma/schema.prisma`](prisma/schema.prisma).
 
 ## Dataset import
 
-Save the official file as `data/MARKORA_BCS_50_MCQ_Dataset.csv`, then:
+The official file is `data/MARKORA_BCS_50_MCQ_Dataset.csv`: 50 questions, 5 in each of 10 subjects. `npm run db:seed` imports it. To import on its own, or to load another file:
 
 ```bash
-npm run db:import -- data/MARKORA_BCS_50_MCQ_Dataset.csv --dry-run          # check only
-npm run db:import -- data/MARKORA_BCS_50_MCQ_Dataset.csv --archive-missing  # import and retire the sample questions
+npm run db:import                                       # the official dataset
+npm run db:import -- path/to/file.csv --dry-run         # check a file without saving
+npm run db:import -- path/to/file.csv --archive-missing # import, and retire imported questions not in the file
 ```
 
 Columns: `id, subject, topic, question, option_a, option_b, option_c, option_d, correct_answer, explanation`, saved as UTF-8.

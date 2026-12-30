@@ -1,0 +1,51 @@
+id,subject,topic,question,option_a,option_b,option_c,option_d,correct_answer,explanation
+1,Bangla Language & Literature,Literature,‘গীতাঞ্জলি’ কাব্যগ্রন্থের রচয়িতা কে?,জসীমউদ্‌দীন,কাজী নজরুল ইসলাম,রবীন্দ্রনাথ ঠাকুর,জীবনানন্দ দাশ,C,রবীন্দ্রনাথ ঠাকুর ‘গীতাঞ্জলি’ রচনা করেন।
+2,Bangla Language & Literature,Literature,‘বিদ্রোহী’ কবিতার কবি কে?,মাইকেল মধুসূদন দত্ত,সুকান্ত ভট্টাচার্য,ফররুখ আহমদ,কাজী নজরুল ইসলাম,D,কবিতাটি ‘অগ্নিবীণা’ কাব্যের অন্তর্ভুক্ত।
+3,Bangla Language & Literature,Literature,‘মেঘনাদবধ কাব্য’ কার রচনা?,বঙ্কিমচন্দ্র চট্টোপাধ্যায়,মাইকেল মধুসূদন দত্ত,বিহারীলাল চক্রবর্তী,ঈশ্বরচন্দ্র বিদ্যাসাগর,B,এটি মধুসূদনের মহাকাব্য।
+4,Bangla Language & Literature,Literature,‘পথের পাঁচালী’ উপন্যাসের লেখক কে?,শরৎচন্দ্র চট্টোপাধ্যায়,মানিক বন্দ্যোপাধ্যায়,বিভূতিভূষণ বন্দ্যোপাধ্যায়,তারাশঙ্কর বন্দ্যোপাধ্যায়,C,অপু ও দুর্গার কাহিনি নিয়ে বিভূতিভূষণের উপন্যাস।
+5,Bangla Language & Literature,Literature,‘নকশী কাঁথার মাঠ’ কার লেখা?,আল মাহমুদ,জসীমউদ্‌দীন,শামসুর রাহমান,বন্দে আলী মিয়া,B,এটি জসীমউদ্‌দীনের কাহিনিকাব্য।
+6,English Language & Literature,Literature,Who wrote the play ‘Hamlet’?,Ben Jonson,John Milton,William Shakespeare,Christopher Marlowe,C,Hamlet is a tragedy by Shakespeare.
+7,English Language & Literature,Grammar,Choose the correct sentence.,He is ill since Monday.,He was ill since Monday.,He has been ill from Monday.,He has been ill since Monday.,D,‘Since’ with a starting point takes the perfect tense.
+8,English Language & Literature,Vocabulary,What is the synonym of ‘abundant’?,Rigid,Plentiful,Tiny,Scarce,B,Abundant means existing in large quantities.
+9,English Language & Literature,Grammar,What is the plural of ‘criterion’?,Criterions,Criterias,Criteria,Criteriones,C,‘Criteria’ is the plural form.
+10,English Language & Literature,Literature,Who is the author of ‘Paradise Lost’?,John Keats,Alexander Pope,William Blake,John Milton,D,Milton wrote this epic poem.
+11,Bangladesh Affairs,History,বাংলাদেশের স্বাধীনতা দিবস কোনটি?,১৭ এপ্রিল,২৬ মার্চ,১৬ ডিসেম্বর,২১ ফেব্রুয়ারি,B,১৯৭১ সালের ২৬ মার্চ থেকে স্বাধীনতা দিবস গণনা করা হয়।
+12,Bangladesh Affairs,History,ভাষা আন্দোলনে ঢাকায় গুলিবর্ষণ হয় কোন সালে?,১৯৬৯,১৯৪৮,১৯৫৪,১৯৫২,D,১৯৫২ সালের ২১ ফেব্রুয়ারি গুলিবর্ষণ হয়।
+13,Bangladesh Affairs,History,মুজিবনগর সরকার শপথ নেয় কবে?,১৬ ডিসেম্বর ১৯৭১,২৬ মার্চ ১৯৭১,১৭ এপ্রিল ১৯৭১,১০ এপ্রিল ১৯৭১,C,১০ এপ্রিল গঠিত সরকার ১৭ এপ্রিল শপথ নেয়।
+14,Bangladesh Affairs,Constitution,বাংলাদেশের সংবিধান কার্যকর হয় কবে?,৪ নভেম্বর ১৯৭২,১০ জানুয়ারি ১৯৭২,১৬ ডিসেম্বর ১৯৭২,২৬ মার্চ ১৯৭২,C,৪ নভেম্বর গৃহীত হয়ে ১৬ ডিসেম্বর কার্যকর হয়।
+15,Bangladesh Affairs,Culture,বাংলাদেশের জাতীয় ফুল কোনটি?,গোলাপ,বেলি,পদ্ম,শাপলা,D,সাদা শাপলা জাতীয় ফুল।
+16,International Affairs,Organisations,Where is the headquarters of the United Nations?,New York,Geneva,Vienna,Paris,A,The UN headquarters is in New York.
+17,International Affairs,Organisations,In which year was the United Nations established?,1945,1950,1919,1948,A,The UN Charter came into force in 1945.
+18,International Affairs,Organisations,When did Bangladesh join the United Nations?,1976,1974,1971,1972,B,Bangladesh became a member in September 1974.
+19,International Affairs,Organisations,Where is the headquarters of SAARC?,Colombo,Kathmandu,New Delhi,Dhaka,B,The SAARC Secretariat is in Kathmandu.
+20,International Affairs,World,Which is the largest ocean?,Arctic Ocean,Atlantic Ocean,Indian Ocean,Pacific Ocean,D,The Pacific is the largest and deepest.
+21,"Geography, Environment & Disaster",Geography,Which imaginary line passes through the middle of Bangladesh?,Tropic of Cancer,Tropic of Capricorn,Equator,Arctic Circle,A,The Tropic of Cancer crosses Bangladesh.
+22,"Geography, Environment & Disaster",Geography,The Sundarbans is mainly which type of forest?,Coniferous,Mangrove,Savanna,Alpine,B,It is a tidal mangrove forest.
+23,"Geography, Environment & Disaster",Environment,Which gas is a major greenhouse gas?,Helium,Nitrogen,Argon,Carbon dioxide,D,Carbon dioxide traps heat.
+24,"Geography, Environment & Disaster",Disaster,Which instrument records earthquakes?,Hygrometer,Seismograph,Anemometer,Barometer,B,A seismograph records ground motion.
+25,"Geography, Environment & Disaster",Environment,Which layer protects the Earth from ultraviolet rays?,Ionosphere,Ozone layer,Troposphere,Mesosphere,B,Ozone absorbs most harmful UV rays.
+26,General Science,Chemistry,What is the chemical formula of water?,NaCl,CO2,O2,H2O,D,Two hydrogen atoms and one oxygen atom.
+27,General Science,Biology,Which vitamin is produced in the skin by sunlight?,Vitamin D,Vitamin A,Vitamin K,Vitamin C,A,Skin makes vitamin D under UVB light.
+28,General Science,Biology,Which is called the powerhouse of the cell?,Mitochondria,Nucleus,Ribosome,Golgi body,A,Mitochondria produce ATP.
+29,General Science,Physics,What is the SI unit of force?,Watt,Joule,Pascal,Newton,D,Force is measured in newtons.
+30,General Science,Biology,Which blood cells mainly carry oxygen?,White blood cells,Red blood cells,Platelets,Plasma cells,B,Haemoglobin in red cells carries oxygen.
+31,Computer & ICT,Hardware,What is called the brain of a computer?,Monitor,RAM,Hard disk,CPU,D,The CPU executes instructions.
+32,Computer & ICT,Basics,How many bits make one byte?,8,16,4,32,A,One byte is 8 bits.
+33,Computer & ICT,Internet,What does HTTP stand for?,Home Text Transmission Process,High Transfer Text Protocol,HyperText Transfer Protocol,Hyper Tool Transfer Program,C,HTTP is used to transfer web pages.
+34,Computer & ICT,Memory,Which memory is volatile?,ROM,DVD,RAM,SSD,C,RAM loses data when power is off.
+35,Computer & ICT,Numbers,What is binary 1010 in decimal?,8,12,10,5,C,8 + 2 = 10.
+36,Mathematical Reasoning,Percentage,What is 15% of 200?,15,25,30,35,C,200 × 15 ÷ 100 = 30.
+37,Mathematical Reasoning,Algebra,"If 2x + 5 = 17, what is x?",6,5,11,7,A,"2x = 12, so x = 6."
+38,Mathematical Reasoning,Average,"What is the average of 10, 20 and 30?",25,15,30,20,D,60 ÷ 3 = 20.
+39,Mathematical Reasoning,Geometry,What is the sum of the angles of a triangle?,180°,90°,270°,360°,A,A triangle’s angles add to 180°.
+40,Mathematical Reasoning,Speed,A bus travels 120 km in 3 hours. What is its speed?,40 km/h,60 km/h,36 km/h,30 km/h,A,120 ÷ 3 = 40.
+41,Mental Ability,Series,"2, 4, 8, 16, ?",32,30,24,20,A,Each number doubles.
+42,Mental Ability,Series,"1, 4, 9, 16, ?",36,24,25,20,C,These are square numbers.
+43,Mental Ability,Analogy,Bird is to nest as bee is to ?,Web,Stable,Hive,Den,C,Bees live in hives.
+44,Mental Ability,Odd one,Which is the odd one out?,Banana,Guava,Carrot,Mango,C,Carrot is a vegetable; the others are fruits.
+45,Mental Ability,Direction,You face north and turn right. Which way do you face?,East,South,North,West,A,Right of north is east.
+46,Ethics & Good Governance,Governance,Which is a key element of good governance?,Favouritism,Secrecy,Arbitrariness,Accountability,D,Officials must answer for their actions.
+47,Ethics & Good Governance,Ethics,Using public office for private gain is called?,Corruption,Transparency,Equity,Integrity,A,It is the usual definition of corruption.
+48,Ethics & Good Governance,Governance,Which best ensures transparency?,Closed files,Open access to information,Unrecorded spending,Hidden decisions,B,Open information lets people check government work.
+49,Ethics & Good Governance,Ethics,Integrity mainly means?,Honesty and consistency of principles,Obeying every order,Seeking popularity,Avoiding all decisions,A,Integrity is acting honestly by one’s principles.
+50,Ethics & Good Governance,Governance,Rule of law means?,Everyone is equally subject to the law,Only citizens obey the law,Leaders are above the law,Law changes for each person,A,No one is above the law.
