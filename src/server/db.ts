@@ -6,7 +6,11 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 function createClient() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not set. Copy .env.example to .env first.");
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString, max: Number(process.env.DATABASE_POOL_MAX) || 10 }) });
+  return new PrismaClient({
+    adapter: new PrismaPg({ connectionString, max: Number(process.env.DATABASE_POOL_MAX) || 10 }),
+    // Hosted databases such as Neon sleep when idle. Prisma's default 2 second wait is too short for them to wake up.
+    transactionOptions: { maxWait: 15_000, timeout: 20_000 },
+  });
 }
 
 /** Created on first use, so `next build` does not need a database. */
