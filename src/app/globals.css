@@ -134,6 +134,8 @@
   h3 {
     @apply font-heading;
     text-wrap: balance;
+    /* Anek Bangla has a narrow space, which makes Bangla words run together. */
+    word-spacing: 0.1em;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled),

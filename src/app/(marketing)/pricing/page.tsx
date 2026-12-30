@@ -10,7 +10,7 @@ export default async function PricingPage() {
   const [s, user] = await Promise.all([getSettings(), getCurrentUser()]);
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:py-16">
-      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Start free. Go Pro when you need more mocks.</h1>
+      <h1 className="text-4xl font-bold sm:text-5xl">Start free. Go Pro when you need more mocks.</h1>
       <div className="mt-8 flex flex-wrap items-end justify-between gap-5">
         <p><span className="font-heading text-4xl font-bold">৳{s.proPriceBdt}</span> <span className="text-muted-foreground">for {s.proDurationDays} days of Pro. It does not renew by itself.</span></p>
         <div className="flex gap-3">

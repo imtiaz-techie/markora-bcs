@@ -16,7 +16,7 @@ export default async function HomePage() {
     <>
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-20">
         <div>
-          <h1 lang="bn" className="text-5xl leading-[1.12] font-extrabold tracking-tight sm:text-6xl">প্রিলির আগেই প্রিলি দিন।</h1>
+          <h1 lang="bn" className="text-5xl leading-[1.12] font-extrabold sm:text-6xl">প্রিলির আগেই প্রিলি দিন।</h1>
           <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">Sit timed BCS Preliminary mocks with real negative marking. See what cost you marks, then retry those questions until they stick.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <LinkButton href="/register" size="lg">Sign up free<ArrowRight aria-hidden="true" /></LinkButton>

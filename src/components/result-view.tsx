@@ -16,12 +16,12 @@ export function ResultView({ r, canExplain }: { r: ResultDetail; canExplain?: bo
   return (
     <div className="grid gap-4">
       <section className="rounded-xl border bg-card p-5 sm:p-7">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-end justify-between gap-4">
           <div>
             <h1 className="text-lg font-medium text-muted-foreground">{MODE_LABEL[r.mode]} result</h1>
-            <p className="mt-1 font-heading text-5xl leading-none font-extrabold tabular-nums sm:text-6xl">{r.score}<span className="text-2xl font-semibold text-muted-foreground"> / {r.totalMarks}</span></p>
+            <p className="mt-1 font-heading text-4xl leading-none font-extrabold tabular-nums sm:text-6xl">{r.score}<span className="text-xl font-semibold text-muted-foreground sm:text-2xl"> / {r.totalMarks}</span></p>
           </div>
-          <div className="text-right"><Tag tone={r.passed ? "good" : "bad"}>{r.passed ? "Pass" : "Fail"}</Tag><p className="mt-1 font-heading text-2xl font-bold tabular-nums">{r.percentage}%</p><p className="text-sm text-muted-foreground">Pass line {r.passPercentage}%</p></div>
+          <div className="shrink-0 text-right"><Tag tone={r.passed ? "good" : "bad"}>{r.passed ? "Pass" : "Fail"}</Tag><p className="mt-1 font-heading text-2xl font-bold tabular-nums">{r.percentage}%</p><p className="text-sm text-muted-foreground">Pass line {r.passPercentage}%</p></div>
         </div>
         <div className="mt-6 flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">{parts.filter((p) => p.n).map((p) => <div key={p.label} className={p.bar} style={{ width: `${(p.n / total) * 100}%` }} />)}</div>
         <dl className="mt-4 grid grid-cols-3 gap-3">

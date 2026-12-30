@@ -13,3 +13,5 @@ export async function rateLimit(key: string, limit: number, windowSeconds: numbe
   if (rows[0].count > limit) throw new ApiError(429, "RATE_LIMITED", "Too many requests. Wait a little and try again.");
   if (Math.random() < 0.01) await db.rateLimit.deleteMany({ where: { resetAt: { lt: new Date() } } });
 }
+
+export const clearRateLimit = (key: string) => db.rateLimit.deleteMany({ where: { key } });

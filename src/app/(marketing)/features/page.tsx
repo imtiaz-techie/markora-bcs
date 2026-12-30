@@ -28,7 +28,7 @@ export default async function FeaturesPage() {
   ];
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
-      <h1 className="max-w-[20ch] text-4xl font-bold tracking-tight sm:text-5xl">Everything between “start” and “I know this now”</h1>
+      <h1 className="max-w-[20ch] text-4xl font-bold sm:text-5xl">Everything between “start” and “I know this now”</h1>
       <div className="mt-12 space-y-12">
         {groups.map((g) => (
           <section key={g.title} className="grid gap-6 border-t pt-8 md:grid-cols-[1fr_2.5fr]">

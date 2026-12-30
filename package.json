@@ -15,7 +15,8 @@
     "db:import": "tsx scripts/import-questions.ts",
     "db:seed": "tsx prisma/seed.ts",
     "test": "vitest run --project unit",
-    "test:integration": "tsx scripts/test-integration.ts"
+    "test:integration": "tsx scripts/test-integration.ts",
+    "test:browser": "tsx scripts/test-browser.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

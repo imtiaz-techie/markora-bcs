@@ -24,7 +24,7 @@ export function SubjectChart({ data }: { data: Breakdown[] }) {
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 300 }}>
           <BarChart data={data} layout="vertical" margin={{ left: 0, right: 8, top: 0, bottom: 0 }} barSize={16} accessibilityLayer={false}>
             <CartesianGrid horizontal={false} stroke="var(--border)" />
-            <XAxis type="number" allowDecimals={false} tick={tick} axisLine={false} tickLine={false} />
+            <XAxis type="number" domain={[0, "dataMax"]} allowDecimals={false} tick={tick} axisLine={false} tickLine={false} />
             <YAxis type="category" dataKey="name" width={128} tick={tick} tickFormatter={short} axisLine={false} tickLine={false} interval={0} />
             <Tooltip cursor={{ fill: "var(--muted)" }} content={({ active, payload }) => {
               const d = payload?.[0]?.payload as Breakdown | undefined;
@@ -74,16 +74,16 @@ export function BreakdownTable({ rows, label, showSubject }: { rows: Breakdown[]
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b text-left text-muted-foreground">
-            <th className="py-2 pr-3 font-medium">{label}</th><th className="px-2 py-2 text-right font-medium">Correct</th><th className="px-2 py-2 text-right font-medium">Wrong</th>
-            <th className="px-2 py-2 text-right font-medium">Blank</th><th className="py-2 pl-2 text-right font-medium">Accuracy</th>
+            <th className="py-2 pr-3 font-medium">{label}</th><th className="px-1.5 py-2 text-right font-medium sm:px-2">Correct</th><th className="px-1.5 py-2 text-right font-medium sm:px-2">Wrong</th>
+            <th className="px-1.5 py-2 text-right font-medium sm:px-2">Blank</th><th className="py-2 pl-1.5 text-right font-medium"><span aria-hidden="true" className="sm:hidden">%</span><span className="max-sm:sr-only">Accuracy</span></th>
           </tr>
         </thead>
         <tbody className="tabular-nums">
           {rows.map((r) => (
             <tr key={`${r.subject}/${r.name}`} className="border-b last:border-0">
               <th scope="row" className="py-2.5 pr-3 text-left font-medium">{r.name}{showSubject && <span className="block font-normal text-muted-foreground">{r.subject}</span>}</th>
-              <td className="px-2 text-right">{r.correct}</td><td className="px-2 text-right">{r.incorrect}</td><td className="px-2 text-right">{r.unanswered}</td>
-              <td className="pl-2 text-right font-semibold">{r.accuracy}%</td>
+              <td className="px-1.5 text-right sm:px-2">{r.correct}</td><td className="px-1.5 text-right sm:px-2">{r.incorrect}</td><td className="px-1.5 text-right sm:px-2">{r.unanswered}</td>
+              <td className="pl-1.5 text-right font-semibold">{r.accuracy}%</td>
             </tr>
           ))}
         </tbody>

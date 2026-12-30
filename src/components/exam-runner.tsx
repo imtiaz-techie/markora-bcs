@@ -150,6 +150,11 @@ export function ExamRunner({ initial }: { initial: ExamSession }) {
 
   const palette = (
     <>
+      <dl className="mb-4 grid grid-cols-3 gap-2 text-sm">
+        <div><dt className="text-muted-foreground">Answered</dt><dd className="font-heading text-xl font-bold">{answered}</dd></div>
+        <div><dt className="text-muted-foreground">Blank</dt><dd className="font-heading text-xl font-bold">{questions.length - answered}</dd></div>
+        <div><dt className="text-muted-foreground">Review</dt><dd className="font-heading text-xl font-bold">{review}</dd></div>
+      </dl>
       <ol className="grid grid-cols-6 gap-2 sm:grid-cols-10 lg:grid-cols-5">
         {questions.map((x, i) => (
           <li key={x.id}>
@@ -168,11 +173,6 @@ export function ExamRunner({ initial }: { initial: ExamSession }) {
           </li>
         ))}
       </ol>
-      <dl className="mt-5 grid grid-cols-3 gap-2 text-sm">
-        <div><dt className="text-muted-foreground">Answered</dt><dd className="font-heading text-xl font-bold">{answered}</dd></div>
-        <div><dt className="text-muted-foreground">Blank</dt><dd className="font-heading text-xl font-bold">{questions.length - answered}</dd></div>
-        <div><dt className="text-muted-foreground">Review</dt><dd className="font-heading text-xl font-bold">{review}</dd></div>
-      </dl>
     </>
   );
 

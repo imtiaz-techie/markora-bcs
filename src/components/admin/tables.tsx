@@ -7,7 +7,7 @@ import type { AdminExamRow, AdminUserRow } from "@/server/admin";
 
 export function DataTable({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <div className="min-w-0 overflow-hidden rounded-xl border bg-card">
       <Table><TableHeader><TableRow>{head.map((h) => <TableHead key={h} className="px-4 text-muted-foreground">{h}</TableHead>)}</TableRow></TableHeader><TableBody className="[&_td]:px-4 [&_td]:py-3">{children}</TableBody></Table>
     </div>
   );
