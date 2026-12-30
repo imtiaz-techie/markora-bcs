@@ -17,6 +17,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Lets `next dev` serve its scripts when opened by IP, for example from a phone on the same Wi-Fi.
+  allowedDevOrigins: ["127.0.0.1", "192.168.*.*"],
   // Compiles Tailwind. Without this rule the build succeeds but ships unstyled pages.
   turbopack: { root: import.meta.dirname, rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
   async headers() {

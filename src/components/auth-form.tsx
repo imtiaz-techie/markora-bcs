@@ -16,7 +16,8 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next?: st
   const register = mode === "register";
   return (
     <form
-      noValidate className="grid gap-5"
+      // POST keeps the password out of the URL if the form is sent before the page script has loaded.
+      method="post" noValidate className="grid gap-5"
       onSubmit={async (e) => {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(e.currentTarget));

@@ -49,7 +49,7 @@ export function LanguageForm({ value }: { value: Lang }) {
 export function PasswordForm() {
   const { pending, errors, run } = useAction();
   return (
-    <form noValidate className="grid gap-4 sm:max-w-sm" onSubmit={async (e) => {
+    <form method="post" noValidate className="grid gap-4 sm:max-w-sm" onSubmit={async (e) => {
       e.preventDefault();
       const form = e.currentTarget;
       if (await run(() => apiFetch("/api/auth/password", "POST", Object.fromEntries(new FormData(form))), { success: "Password changed. Other devices were signed out." })) form.reset();
