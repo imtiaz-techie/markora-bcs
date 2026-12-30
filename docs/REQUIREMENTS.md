@@ -30,6 +30,6 @@ Status: **Done** means implemented and covered by the test named. Suites: U = `t
 | 14 | Security requirements | README, "Security notes" | Done. I `auth`, `exam`, `plans` |
 | 15 | Automated tests | `tests/`, `scripts/test-*.ts` | Done |
 | 16 | Deployment prepared | README, "Deployment" | Done |
-| 16 | **Live public URL** | | **Open.** Needs a hosted database |
+| 16 | Live public URL | <https://markora-bcs.vercel.app> | Done. Pages and logins checked live; a full live exam is still to be run |
 | 17 | Documentation | `README.md` | Done |
 | 18 | Git history | Milestone commits | Done |

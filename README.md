@@ -4,6 +4,8 @@ A mobile-first practice platform for the BCS Preliminary exam: timed mock exams 
 
 > **50-question limit:** a Full Mock is set to 100 questions, but the official dataset holds 50. The exam then uses all 50 once, out of 50 marks, and says so on screen. Questions are never repeated to reach 100. Add more questions and mocks grow to 100 by themselves.
 
+**Live site:** <https://markora-bcs.vercel.app>
+
 The [requirement checklist](docs/REQUIREMENTS.md) maps each part of the brief to its code and test.
 
 ## Quick start
@@ -243,7 +245,7 @@ Run the last two one after the other: they share the test database. The integrat
 
 ## Deployment (Vercel with Neon or Supabase)
 
-**Status: not deployed.** The production build passes locally. There is no public URL yet.
+**Status: live** at <https://markora-bcs.vercel.app>, on Vercel with Neon. Checked on 30 December 2026: public pages, login for all three demo accounts, the main student and admin pages, and the admin block for students. A full exam has not yet been run on the live site.
 
 1. Create a PostgreSQL database and copy its pooled and direct URLs.
 2. From your computer, with both URLs and strong `DEMO_*_PASSWORD` values in the environment, run `npm run db:migrate` and `npm run db:seed`.
