@@ -14,7 +14,7 @@ export function PlanActions({ userId, name, isPro, defaultDays }: { userId: stri
   const { pending, errors, run } = useAction();
   const url = `/api/admin/users/${userId}/subscription`;
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-1.5">
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>{isPro ? "Extend Pro" : "Give Pro"}</Button>
       {isPro && <ConfirmButton label="End Pro" variant="ghost" title={`End Pro for ${name}?`} description="Free limits apply from their next action. Their results stay saved." confirmLabel="End Pro" onConfirm={() => run(() => apiFetch(url, "POST", { action: "cancel" }), { success: "Pro ended.", refresh: true })} />}
       <Dialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>

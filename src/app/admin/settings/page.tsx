@@ -8,5 +8,5 @@ export const metadata: Metadata = { title: "Configuration" };
 
 export default async function AdminSettingsPage() {
   await requireAdmin();
-  return <><PageHeader title="Configuration" /><SettingsForms settings={await getSettings()} /></>;
+  return <><PageHeader title="Configuration" description="Rules the server applies to every account. Each section saves on its own." /><SettingsForms settings={await getSettings()} /></>;
 }

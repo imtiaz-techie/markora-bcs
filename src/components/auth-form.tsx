@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Field } from "@/components/common";
+import { PasswordInput } from "@/components/password-input";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next?: st
   const register = mode === "register";
   return (
     <form
-      noValidate className="grid gap-4"
+      noValidate className="grid gap-5"
       onSubmit={async (e) => {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(e.currentTarget));
@@ -31,9 +32,9 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next?: st
         </Field>
       )}
       <Field label="Password" name="password" error={errors.password} hint={register ? "At least 8 characters, with a letter and a number." : undefined}>
-        <Input id="password" name="password" type="password" autoComplete={register ? "new-password" : "current-password"} required aria-invalid={!!errors.password} aria-describedby="password-note" />
+        <PasswordInput id="password" name="password" autoComplete={register ? "new-password" : "current-password"} required aria-invalid={!!errors.password} aria-describedby="password-note" />
       </Field>
-      <Button type="submit" size="lg" disabled={pending} className="mt-2">{pending && <Spinner />}{register ? "Create account" : "Log in"}</Button>
+      <Button type="submit" size="lg" disabled={pending} className="mt-1">{pending && <Spinner />}{register ? "Create account" : "Log in"}</Button>
     </form>
   );
 }

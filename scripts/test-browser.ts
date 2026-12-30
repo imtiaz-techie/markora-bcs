@@ -15,7 +15,9 @@ process.env.DATABASE_URL = DB;
 const PORT = 3110;
 const BASE = `http://localhost:${PORT}`;
 const OUT = "test-artifacts";
-const SIZES = { phone: { width: 360, height: 740 }, desktop: { width: 1280, height: 850 } };
+const SIZES = { phone: { width: 375, height: 740 }, desktop: { width: 1440, height: 900 } };
+/** Every page is also resized through these widths and checked for sideways scrolling. */
+const WIDTHS = [360, 375, 390, 430, 768, 1024, 1440, 1920];
 const CANDIDATES = [process.env.CHROME_PATH, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"];
 
 const problems: string[] = [];
@@ -37,7 +39,7 @@ async function signUp(page: Page) {
   await page.goto("/register");
   await page.getByLabel("Full name").fill("Rahim Test");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("correct-horse-1");
+  await page.getByLabel("Password", { exact: true }).fill("correct-horse-1");
   await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL("**/dashboard");
   return email;
@@ -49,7 +51,19 @@ async function visit(page: Page, path: string, size: string, name = path) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   checks++;
   if (over > 0) problems.push(`${size} ${path} scrolls sideways by ${over}px`);
+  await page.waitForTimeout(900); // entrance animations
   await page.screenshot({ path: `${OUT}/${size}${name.replace(/[/?=]/g, "_")}.png`, fullPage: true });
+}
+async function checkWidths(page: Page, name: string) {
+  const before = page.viewportSize()!;
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(60);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    checks++;
+    if (over > 0) problems.push(`${name} scrolls sideways by ${over}px at ${width}px`);
+  }
+  await page.setViewportSize(before);
 }
 
 /** The whole journey on a phone: exam, refresh, lost connection, submit, vault, checkout, AI. */
@@ -87,8 +101,10 @@ async function studentJourney(browser: Browser) {
   await page.getByText("Saved", { exact: true }).waitFor();
   checks++;
 
+  await checkWidths(page, "exam");
   await page.getByRole("button", { name: /Open question sheet/ }).click();
   await page.getByRole("button", { name: /^Question 2, answered/ }).waitFor();
+  await page.getByRole("button", { name: "Question 3, not visited" }).waitFor();
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/phone_exam_sheet.png` });
   await page.getByRole("button", { name: /^Question 1, answered, marked for review/ }).click();
@@ -143,12 +159,77 @@ async function autoSubmit(browser: Browser) {
   await page.goto("/dashboard/quick-run");
   await page.getByRole("button", { name: "Start exam" }).click();
   await page.waitForURL("**/exam/*");
+  await page.getByText("Next", { exact: true }).click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${OUT}/desktop_exam.png` });
   await db.exam.update({ where: { id: page.url().split("/").pop()! }, data: { expiresAt: new Date(Date.now() + 6000) } });
   await page.reload();
   await page.locator("label", { has: page.locator("input[value=A]") }).click();
+  await page.screenshot({ path: `${OUT}/desktop_exam_last_minute.png` });
   await page.waitForURL("**/dashboard/results/*", { timeout: 20_000 });
   await page.getByText("Automatically, when time ran out").waitFor();
   checks++;
+  await context.close();
+}
+
+/** A Pro account with six scored exams, so charts, trends and full tables are really drawn. */
+async function proPages(browser: Browser) {
+  const [{ db }, { startExam, submitExam }] = await Promise.all([import("@/server/db"), import("@/server/exams")]);
+  const { context, page } = await open(browser, "desktop");
+  const user = await db.user.findUniqueOrThrow({ where: { email: await signUp(page) } });
+  const now = Date.now();
+  await db.subscription.create({ data: { userId: user.id, source: "CHECKOUT", startsAt: new Date(now - 6 * 86_400_000), expiresAt: new Date(now + 24 * 86_400_000) } });
+  for (let n = 0; n < 6; n++) {
+    const { examId } = await startExam(user.id, n % 2 ? "QUICK_COMMUTE" : "FULL_MOCK");
+    const rows = await db.examAnswer.findMany({ where: { examId }, orderBy: { questionId: "asc" }, select: { id: true, question: { select: { correctOption: true } } } });
+    await Promise.all(rows.map((a, i) => {
+      const luck = (i * 7 + n * 3) % 10;
+      const right = a.question.correctOption;
+      return db.examAnswer.update({ where: { id: a.id }, data: { selectedOption: luck < 3 + n ? right : luck === 9 ? null : right === "A" ? "B" : "A" } });
+    }));
+    await submitExam(user.id, examId);
+    const day = new Date(now - (6 - n) * 2 * 86_400_000);
+    await db.exam.update({ where: { id: examId }, data: { startedAt: day, submittedAt: new Date(day.getTime() + 1_500_000) } });
+  }
+  for (const p of ["", "/results", "/history", "/mistakes", "/subscription", "/profile"]) { await visit(page, `/dashboard${p}`, "pro"); await checkWidths(page, `pro${p}`); }
+  await page.goto("/dashboard/history");
+  const result = (await page.locator('main a[href^="/dashboard/results/"]').first().getAttribute("href"))!;
+  await visit(page, result, "pro", "_result");
+  const bars = await page.locator("#main-topics tbody tr").evaluateAll((rows) => rows.map((r) => { const fill = r.querySelector("[data-fill]")!; return Math.round((fill.getBoundingClientRect().width / fill.parentElement!.getBoundingClientRect().width) * 100) - parseInt(r.children[4].textContent!); }));
+  ok(bars.length > 10 && bars.every((d) => Math.abs(d) <= 1), "topic bars match their numbers"); await checkWidths(page, "pro result");
+  await page.goto("/dashboard/assistant");
+  await page.getByRole("button", { name: "Analyse my results" }).click();
+  await page.getByText("Fallback report").first().waitFor();
+  await page.getByRole("button", { name: "Plan my week" }).click();
+  await page.getByText("Fallback report").nth(1).waitFor();
+  await page.locator("section", { hasText: "Ask about a mistake" }).last().getByRole("listitem").first().getByRole("button").click();
+  await page.getByText("Fallback explanation").waitFor();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${OUT}/pro_assistant.png`, fullPage: true }); await checkWidths(page, "pro assistant");
+  // The shell: search, notifications, the account menu and the folded sidebar.
+  await page.goto("/dashboard");
+  await page.keyboard.press("Control+k");
+  await page.getByLabel("Search text").fill("vault");
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: `${OUT}/pro_search.png` });
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/dashboard/mistakes");
+  await page.getByRole("button", { name: /^Notifications/ }).click();
+  await page.getByRole("menuitem", { name: /to master/ }).waitFor();
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: `${OUT}/pro_notifications.png` });
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Expand sidebar" }).waitFor();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}/pro_collapsed.png` });
+  await page.evaluate(() => localStorage.setItem("theme", "dark"));
+  for (const p of ["/dashboard", result]) await visit(page, p, "pro", p === result ? "_result_dark" : "_dashboard_dark");
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Log out" }).click();
+  await page.waitForURL("**/login");
+  checks += 6;
   await context.close();
 }
 
@@ -161,16 +242,25 @@ async function everyPage(browser: Browser, size: keyof typeof SIZES) {
   const guest = await open(browser, size);
   for (const p of PUBLIC) {
     if (p === "/missing-page") ok((await guest.page.goto(p))!.status() === 404, "unknown pages return 404");
-    else await visit(guest.page, p, size, p === "/" ? "_home" : p);
+    else { await visit(guest.page, p, size, p === "/" ? "_home" : p); if (size === "desktop") await checkWidths(guest.page, p); }
   }
   await guest.context.close();
   const { context, page } = await open(browser, size);
   await page.goto("/login");
   await page.getByLabel("Email").fill("admin@demo.markora.test");
-  await page.getByLabel("Password").fill("test-admin-1");
+  await page.getByLabel("Password", { exact: true }).fill("test-admin-1");
   await page.getByRole("button", { name: "Log in" }).click();
   await page.waitForURL("**/admin");
-  for (const p of [...ADMIN, ...STUDENT]) await visit(page, p, size);
+  for (const p of [...ADMIN, ...STUDENT]) { await visit(page, p, size); if (size === "desktop") await checkWidths(page, p); }
+  if (size === "desktop") {
+    await page.goto("/admin/users");
+    await page.getByRole("link", { name: "User", exact: true }).click();
+    await page.waitForURL(/sort=name&dir=asc/);
+    await page.locator('th[aria-sort="ascending"]').waitFor();
+    const names = await page.locator("tbody tr td:first-child a").allInnerTexts();
+    ok(names.length > 1 && names[0].localeCompare(names.at(-1)!) <= 0, "users sort by name");
+    await visit(page, (await page.locator("tbody a").first().getAttribute("href"))!, size, "_admin_user");
+  }
   await page.goto("/admin/results");
   await visit(page, (await page.getByRole("link", { name: "View result" }).first().getAttribute("href"))!, size, "_admin_result");
   await page.goto("/admin/questions");
@@ -199,7 +289,7 @@ async function main() {
     const run = (name: string, job: Promise<void>) =>
       job.then(() => console.log(`done  ${name}`), (e) => { problems.push(`${name}: ${e instanceof Error ? e.message.slice(0, 700) : e}`); console.log(`FAIL  ${name}`); });
     await Promise.all([
-      run("student journey", studentJourney(browser)), run("automatic submission", autoSubmit(browser)),
+      run("student journey", studentJourney(browser)), run("automatic submission", autoSubmit(browser)), run("pro pages", proPages(browser)),
       run("every page, phone", everyPage(browser, "phone")), run("every page, desktop", everyPage(browser, "desktop")),
     ]);
   } finally {

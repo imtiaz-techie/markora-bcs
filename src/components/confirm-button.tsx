@@ -14,7 +14,7 @@ export function ConfirmButton({ label, title, description, confirmLabel, onConfi
   const [pending, setPending] = useState(false);
   return (
     <>
-      <Button variant={variant} size={size} disabled={disabled} onClick={() => setOpen(true)} aria-label={size === "icon-sm" ? label : undefined}>{icon}{size !== "icon-sm" && label}</Button>
+      <Button variant={variant} size={size} disabled={disabled} onClick={() => setOpen(true)} aria-label={size === "icon-sm" ? label : undefined} title={size === "icon-sm" ? label : undefined}>{icon}{size !== "icon-sm" && label}</Button>
       <Dialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
         <DialogContent>
           <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{description}</DialogDescription></DialogHeader>

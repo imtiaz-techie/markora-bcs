@@ -13,7 +13,7 @@ export function CheckoutButton({ price, days }: { price: number; days: number })
   const [endsOn, setEndsOn] = useState<string | null>(null);
   return (
     <>
-      <Button size="lg" onClick={() => setEndsOn(formatDate(new Date(Date.now() + days * 86_400_000)))}>Get Pro</Button>
+      <Button size="lg" className="w-full" onClick={() => setEndsOn(formatDate(new Date(Date.now() + days * 86_400_000)))}>Get Pro</Button>
       <Dialog open={endsOn !== null} onOpenChange={(o) => !o && !pending && setEndsOn(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Confirm your order</DialogTitle><DialogDescription>This is a simulated purchase. No money is taken and no card is needed.</DialogDescription></DialogHeader>

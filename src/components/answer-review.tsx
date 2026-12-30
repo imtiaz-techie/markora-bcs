@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Bubble } from "@/components/brand";
 import { ExplainButton } from "@/components/explain-button";
 import { OptionList } from "@/components/question-card";
 import { Tag } from "@/components/common";
@@ -28,12 +29,15 @@ export function AnswerReview({ answers, canExplain }: { answers: Answer[]; canEx
         {list.slice(0, shown).map((a) => {
           const k = kind(a);
           return (
-            <li key={a.id} className="py-6 first:pt-2">
+            <li key={a.id} className="grid gap-x-6 gap-y-3 py-7 first:pt-2 sm:grid-cols-[2.5rem_1fr]">
+              <Bubble state={k === "blank" ? "empty" : k} className="max-sm:hidden">{a.position}</Bubble>
+              <div className="min-w-0">
               <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Tag tone={k === "correct" ? "good" : k === "wrong" ? "bad" : "neutral"}>{k === "correct" ? "Correct" : k === "wrong" ? "Wrong" : "Blank"}</Tag>{a.subject} / {a.topic}</div>
-              <h3 className="mb-3 font-sans text-base leading-relaxed font-semibold">{a.position}. {a.text}</h3>
+              <h3 className="mb-4 text-base leading-relaxed font-semibold tracking-normal"><span className="sm:sr-only">{a.position}. </span>{a.text}</h3>
               <OptionList name={`review-${a.id}`} options={a.options} value={a.selectedOption} correct={a.correctOption} disabled />
-              {a.explanation && <p className="mt-3 rounded-lg bg-muted p-3 leading-relaxed">{a.explanation}</p>}
+              {a.explanation && <p className="mt-3 rounded-lg bg-muted p-4 text-[0.9375rem] leading-relaxed">{a.explanation}</p>}
               {canExplain && k !== "correct" && <div className="mt-3"><ExplainButton questionId={a.id} /></div>}
+              </div>
             </li>
           );
         })}

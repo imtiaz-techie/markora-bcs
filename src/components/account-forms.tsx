@@ -4,6 +4,7 @@ import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 import { Field } from "@/components/common";
 import { ConfirmButton } from "@/components/confirm-button";
+import { PasswordInput } from "@/components/password-input";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,8 +54,8 @@ export function PasswordForm() {
       const form = e.currentTarget;
       if (await run(() => apiFetch("/api/auth/password", "POST", Object.fromEntries(new FormData(form))), { success: "Password changed. Other devices were signed out." })) form.reset();
     }}>
-      <Field label="Current password" name="currentPassword" error={errors.currentPassword}><Input id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" aria-invalid={!!errors.currentPassword} /></Field>
-      <Field label="New password" name="newPassword" error={errors.newPassword} hint="At least 8 characters, with a letter and a number."><Input id="newPassword" name="newPassword" type="password" autoComplete="new-password" aria-invalid={!!errors.newPassword} /></Field>
+      <Field label="Current password" name="currentPassword" error={errors.currentPassword}><PasswordInput id="currentPassword" name="currentPassword" autoComplete="current-password" aria-invalid={!!errors.currentPassword} /></Field>
+      <Field label="New password" name="newPassword" error={errors.newPassword} hint="At least 8 characters, with a letter and a number."><PasswordInput id="newPassword" name="newPassword" autoComplete="new-password" aria-invalid={!!errors.newPassword} /></Field>
       <Button type="submit" disabled={pending} className="justify-self-start">{pending && <Spinner />}Change password</Button>
     </form>
   );

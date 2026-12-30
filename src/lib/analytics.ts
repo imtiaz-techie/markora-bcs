@@ -56,3 +56,11 @@ export function buildInsights(r: ResultSummary, subjects: Breakdown[], previousP
   }
   return out;
 }
+
+export type Level = "strong" | "close" | "weak";
+export const LEVEL_LABEL: Record<Level, string> = { strong: "On track", close: "Close", weak: "Weak" };
+/** Rates accuracy against the platform's own pass line: at or above it, within 15 points of it, or further below. */
+export function performanceLevel(accuracy: number, passPercentage: number): Level {
+  if (accuracy >= passPercentage) return "strong";
+  return accuracy >= passPercentage - 15 ? "close" : "weak";
+}

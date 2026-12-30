@@ -7,9 +7,10 @@ export const metadata: Metadata = { title: "Create account" };
 export default function RegisterPage() {
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold">Create your account</h1>
+      <h1 className="text-3xl font-bold">Create your account</h1>
+      <p className="mt-2 mb-8 text-muted-foreground">Free to start. No card needed.</p>
       <AuthForm mode="register" />
-      <p className="mt-6 text-sm text-muted-foreground">Already registered? <Link href="/login" className="font-medium text-primary underline underline-offset-4">Log in</Link></p>
+      <p className="mt-8 text-sm text-muted-foreground">Already registered? <Link href="/login" className="font-semibold text-primary underline-offset-4 hover:underline">Log in</Link></p>
     </>
   );
 }

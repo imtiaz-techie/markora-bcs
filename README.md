@@ -69,6 +69,15 @@ tests/            unit and integration tests
 
 Pages read through `src/server` directly. Browser actions go through `/api`. Both use the same functions, so a rule exists in one place. Every route handler is wrapped by `route()` in [`src/server/api.ts`](src/server/api.ts), which checks origin, session, role, rate limit and input, and formats errors.
 
+## Interface design
+
+- **Tokens:** colours, elevation, radius and motion live in [`src/app/globals.css`](src/app/globals.css). Navy is for navigation and one key panel per page, violet for actions, teal for progress. Answer states have their own green, red and amber.
+- **Type:** Inter for Latin text and Hind Siliguri for Bangla. A mixed sentence uses both without markup.
+- **Motif:** the OMR answer bubble (`src/components/brand.tsx`) is the logo, the option marker, the question palette and the only background texture.
+- **Shell:** `src/components/shell` holds the folding sidebar, phone drawer and bottom bar, search (Ctrl+K), notifications and account menu. Notifications are worked out from current data in `src/server/notices.ts`; nothing is stored.
+- **Performance levels:** "On track" is at or above the configured pass line, "Close" is within 15 points of it, "Weak" is lower.
+- **Motion:** CSS and Recharts only, and it is switched off for people who prefer reduced motion.
+
 ## Database
 
 ```text

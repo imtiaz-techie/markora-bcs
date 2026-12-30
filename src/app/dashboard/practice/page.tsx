@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { SearchX } from "lucide-react";
-import { EmptyState, PageHeader, Pagination, ProGate, readParams, Tag } from "@/components/common";
+import { EmptyState, Meter, PageHeader, Pagination, ProGate, readParams } from "@/components/common";
 import { FilterBar } from "@/components/filter-bar";
 import { PracticeList } from "@/components/practice-list";
 import { ResumeBanner } from "@/components/resume-banner";
+import { SubjectRail } from "@/components/subject-rail";
 import { questionQuerySchema } from "@/lib/validation";
 import { requireUser } from "@/server/auth";
 import { closeExpiredExams, getRunningExam } from "@/server/exams";
@@ -23,14 +24,21 @@ export default async function PracticePage({ searchParams }: PageProps<"/dashboa
   return (
     <>
       <PageHeader title="Practice MCQs" description="No clock and no negative marks. Wrong answers go to your Mistake Vault.">
-        <Tag tone={allowance.remaining === 0 ? "warn" : "neutral"}>{allowance.limit === null ? `${allowance.used} done today` : `${allowance.remaining} of ${allowance.limit} left today`}</Tag>
+        {allowance.limit === null ? <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground tabular-nums">{allowance.used}</span> done today</p>
+          : <div className="w-52"><p className="mb-1.5 text-sm text-muted-foreground"><span className="font-semibold text-foreground tabular-nums">{allowance.remaining} of {allowance.limit}</span> left today</p><Meter value={(allowance.remaining! / Math.max(1, allowance.limit)) * 100} tone={allowance.remaining === 0 ? "warn" : "violet"} track="bg-border" /></div>}
       </PageHeader>
       {running && <ResumeBanner exam={running} />}
-      <FilterBar params={params} taxonomy={taxonomy} search="Search questions" />
-      {allowance.remaining === 0 && <div className="mb-5"><ProGate title="That is all for today">Your free practice resets at midnight. Pro has no daily limit.</ProGate></div>}
-      {data.items.length ? (
-        <><PracticeList key={JSON.stringify(filter)} questions={data.items} disabled={allowance.remaining === 0 || Boolean(running)} /><Pagination path="/dashboard/practice" params={params} page={data.page} pages={data.pages} /></>
-      ) : <EmptyState icon={SearchX} title="No questions match">Try another word, or clear the filters.</EmptyState>}
+      <div className="grid items-start gap-8 lg:grid-cols-[15rem_1fr] xl:gap-12">
+        <SubjectRail taxonomy={taxonomy} path="/dashboard/practice" params={params} />
+        <div className="min-w-0 max-w-3xl">
+          <div className="lg:hidden"><FilterBar params={params} taxonomy={taxonomy} search="Search questions" /></div>
+          <div className="max-lg:hidden"><FilterBar params={params} search="Search questions" /></div>
+          {allowance.remaining === 0 && <ProGate className="mb-5" title="That is all for today">Your free practice resets at midnight. Pro has no daily limit.</ProGate>}
+          {data.items.length ? (
+            <><p className="mb-3 text-sm text-muted-foreground">{data.total} {data.total === 1 ? "question" : "questions"}</p><PracticeList key={JSON.stringify(filter)} questions={data.items} disabled={allowance.remaining === 0 || Boolean(running)} /><Pagination path="/dashboard/practice" params={params} page={data.page} pages={data.pages} /></>
+          ) : <EmptyState icon={SearchX} title="No questions match">Try another word, or clear the filters.</EmptyState>}
+        </div>
+      </div>
     </>
   );
 }

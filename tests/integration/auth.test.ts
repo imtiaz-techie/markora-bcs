@@ -79,8 +79,8 @@ describe("admin protection", () => {
     for (const path of ["/admin", "/admin/users", "/admin/questions", "/admin/settings"]) {
       expect((await new Browser().get(path)).status).toBe(307);
       const asUser = await browser.get(path);
-      expect(asUser.raw).not.toMatch(/Admin overview|Demo Admin|Save marking/);
+      expect(asUser.raw).not.toMatch(/Platform overview|Demo Admin|Save marking/);
     }
-    expect((await (await admin()).get("/admin")).raw).toContain("Admin overview");
+    expect((await (await admin()).get("/admin")).raw).toContain("Platform overview");
   });
 });

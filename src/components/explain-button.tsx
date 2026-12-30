@@ -3,7 +3,8 @@
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { AiContent } from "@/components/ai-content";
-import { Spinner } from "@/components/spinner";
+import { LanguageSwitch } from "@/components/language-switch";
+import { Thinking } from "@/components/thinking";
 import { Button } from "@/components/ui/button";
 import type { AiPayload } from "@/lib/ai-content";
 import { apiFetch, useAction } from "@/lib/client";
@@ -17,14 +18,11 @@ export function ExplainButton({ questionId }: { questionId: string }) {
     const r = await run(() => apiFetch<AiPayload>("/api/ai/explain", "POST", { questionId, language }));
     if (r) setData(r);
   };
-  if (!data) return <Button variant="outline" size="sm" disabled={pending} onClick={() => load()}>{pending ? <Spinner /> : <Sparkles aria-hidden="true" />}Explain simply</Button>;
+  if (!data) return pending ? <Thinking label="Writing an explanation" /> : <Button variant="outline" size="sm" onClick={() => load()}><Sparkles className="text-primary" aria-hidden="true" />Explain simply</Button>;
   return (
-    <div className="w-full rounded-xl border p-4">
-      <div role="group" aria-label="Language" className="mb-4 flex items-center gap-2">
-        {(["BN", "EN"] as const).map((l) => <Button key={l} size="sm" variant={data.language === l ? "default" : "outline"} aria-pressed={data.language === l} disabled={pending} onClick={() => data.language !== l && load(l)}>{l === "BN" ? "বাংলা" : "English"}</Button>)}
-        {pending && <Spinner />}
-      </div>
-      <AiContent data={data} />
+    <div className="w-full animate-rise rounded-xl border border-primary/25 bg-card p-4 sm:p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><p className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="size-4 text-primary" aria-hidden="true" />Explained simply</p><LanguageSwitch value={data.language} onChange={load} disabled={pending} /></div>
+      <div aria-busy={pending} className={pending ? "opacity-50" : undefined}><AiContent data={data} /></div>
     </div>
   );
 }

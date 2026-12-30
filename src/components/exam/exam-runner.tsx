@@ -1,28 +1,36 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, CloudAlert, CloudCheck, Eraser, Flag, LayoutGrid, Timer } from "lucide-react";
+import { ChevronLeft, ChevronRight, CloudAlert, CloudCheck, Eraser, Flag, LayoutGrid } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { LogoMark } from "@/components/brand";
 import { OptionList } from "@/components/question-card";
+import { Tag } from "@/components/common";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { apiFetch, ClientApiError } from "@/lib/client";
-import { formatClock } from "@/lib/dates";
 import { MODE_LABEL, type OptionKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { ExamSession } from "@/server/exams";
+import { QuestionPalette } from "./question-palette";
+import { TimerDisplay } from "./timer-display";
 
 type Patch = { selectedOption?: OptionKey | null; markedForReview?: boolean };
 type SaveState = "saved" | "saving" | "offline";
+/** Which questions were opened is only a display aid, so it stays in this tab and is never sent to the server. */
+const visitedKey = (examId: string) => `markora-visited-${examId}`;
+const readVisited = (examId: string): string[] => { try { return JSON.parse(sessionStorage.getItem(visitedKey(examId)) ?? "[]"); } catch { return []; } };
+const writeVisited = (examId: string, ids: Set<string>) => { try { sessionStorage.setItem(visitedKey(examId), JSON.stringify([...ids])); } catch { /* storage is off: the marks last until a refresh */ } };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function ExamRunner({ initial }: { initial: ExamSession }) {
   const router = useRouter();
   const [questions, setQuestions] = useState(initial.questions);
   const [index, setIndex] = useState(0);
+  const [visited, setVisited] = useState<ReadonlySet<string>>(() => new Set([initial.questions[0]?.id]));
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -115,7 +123,8 @@ export function ExamRunner({ initial }: { initial: ExamSession }) {
     } catch {
       deadline.current ??= performance.now() + initial.remainingSeconds * 1000;
     }
-  }, [finish, initial.remainingSeconds, url]);
+    setVisited((v) => new Set([...v, ...readVisited(initial.id)]));
+  }, [finish, initial.id, initial.remainingSeconds, url]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- state changes only after the server replies
@@ -137,6 +146,9 @@ export function ExamRunner({ initial }: { initial: ExamSession }) {
   const go = (i: number) => {
     if (i < 0 || i >= questions.length) return;
     setIndex(i);
+    const seen = new Set([...visited, questions[i].id]);
+    setVisited(seen);
+    writeVisited(initial.id, seen);
     setSheetOpen(false);
     window.scrollTo({ top: 0 });
     heading.current?.focus({ preventScroll: true });
@@ -145,84 +157,56 @@ export function ExamRunner({ initial }: { initial: ExamSession }) {
   const q = questions[index];
   const answered = questions.filter((x) => x.selectedOption).length;
   const review = questions.filter((x) => x.markedForReview).length;
-  const low = secondsLeft !== null && secondsLeft <= 300;
   const timeUp = secondsLeft === 0;
 
-  const palette = (
-    <>
-      <dl className="mb-4 grid grid-cols-3 gap-2 text-sm">
-        <div><dt className="text-muted-foreground">Answered</dt><dd className="font-heading text-xl font-bold">{answered}</dd></div>
-        <div><dt className="text-muted-foreground">Blank</dt><dd className="font-heading text-xl font-bold">{questions.length - answered}</dd></div>
-        <div><dt className="text-muted-foreground">Review</dt><dd className="font-heading text-xl font-bold">{review}</dd></div>
-      </dl>
-      <ol className="grid grid-cols-6 gap-2 sm:grid-cols-10 lg:grid-cols-5">
-        {questions.map((x, i) => (
-          <li key={x.id}>
-            <button
-              type="button" onClick={() => go(i)} aria-current={i === index ? "true" : undefined}
-              aria-label={`Question ${i + 1}, ${x.selectedOption ? "answered" : "not answered"}${x.markedForReview ? ", marked for review" : ""}`}
-              className={cn(
-                "relative grid size-11 place-items-center rounded-full border-2 font-heading text-sm font-semibold tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                x.selectedOption ? "border-primary bg-primary text-primary-foreground" : "border-sheet-line bg-card text-sheet-ink",
-                i === index && "ring-2 ring-foreground ring-offset-2 ring-offset-card",
-              )}
-            >
-              {i + 1}
-              {x.markedForReview && <span className="absolute -top-1 -right-1 grid size-4.5 place-items-center rounded-full bg-review text-white dark:text-background"><Flag className="size-2.5" aria-hidden="true" /></span>}
-            </button>
-          </li>
-        ))}
-      </ol>
-    </>
-  );
+  const last = index === questions.length - 1;
+  const locked = submitting || timeUp;
+  const palette = <QuestionPalette questions={questions} index={index} visited={visited} onGo={go} />;
 
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b bg-card">
-        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-3 px-4">
-          <div className="min-w-0">
-            <p className="truncate font-heading font-semibold">{MODE_LABEL[initial.mode]}</p>
-            <p className="flex items-center gap-1 text-sm text-muted-foreground" role="status">
-              {saveState === "offline" ? <><CloudAlert className="size-4 text-wrong-ink" aria-hidden="true" /><span className="text-wrong-ink">Not saved, retrying</span></> : saveState === "saving" ? "Saving" : <><CloudCheck className="size-4" aria-hidden="true" />Saved</>}
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
+          <LogoMark className="max-sm:hidden" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold sm:text-base">{MODE_LABEL[initial.mode]}</p>
+            <p className="flex items-center gap-1 text-xs text-muted-foreground sm:text-sm" role="status">
+              {saveState === "offline" ? <><CloudAlert className="size-4 text-wrong-ink" aria-hidden="true" /><span className="font-medium text-wrong-ink">Not saved, retrying</span></> : saveState === "saving" ? "Saving" : <><CloudCheck className="size-4" aria-hidden="true" />Saved</>}
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <p role="timer" data-testid="timer" aria-label="Time left" className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-heading text-xl font-bold tabular-nums", low ? "bg-wrong-soft text-wrong-ink" : "bg-muted")}>
-              <Timer className="size-4.5" aria-hidden="true" />{secondsLeft === null ? "--:--" : formatClock(secondsLeft)}
-            </p>
-            <Button onClick={() => setConfirmOpen(true)} disabled={submitting}>Submit</Button>
-          </div>
+          <p className="mr-3 text-sm text-muted-foreground tabular-nums max-md:hidden"><span className="font-semibold text-foreground">{answered}</span> of {questions.length} answered</p>
+          <TimerDisplay secondsLeft={secondsLeft} durationSeconds={initial.durationSeconds} />
+          <Button variant="outline" onClick={() => setConfirmOpen(true)} disabled={submitting} className="max-sm:px-3">Submit</Button>
         </div>
-        <div className="h-1 bg-muted" aria-hidden="true"><div className="h-full bg-primary transition-[width]" style={{ width: `${(answered / questions.length) * 100}%` }} /></div>
+        <div className="h-1 bg-muted" aria-hidden="true"><div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${(answered / questions.length) * 100}%` }} /></div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-6xl flex-1 items-start gap-6 px-4 pt-5 pb-28 lg:grid-cols-[1fr_19rem] lg:pt-8">
-        <main>
-          <p className="text-sm text-muted-foreground">{q.subject} / {q.topic}</p>
-          <h1 ref={heading} tabIndex={-1} className="mt-2 mb-5 font-sans text-xl leading-relaxed font-semibold outline-none sm:text-2xl sm:leading-relaxed">
-            <span className="mr-2 text-muted-foreground">{index + 1}.</span>{q.text}
-          </h1>
-          <OptionList name={q.id} options={q.options} value={q.selectedOption} onChange={(o) => update(q.id, { selectedOption: o })} disabled={submitting || timeUp} />
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button variant="ghost" size="sm" disabled={!q.selectedOption || submitting || timeUp} onClick={() => update(q.id, { selectedOption: null })}><Eraser aria-hidden="true" />Clear answer</Button>
+      <div className="mx-auto grid w-full max-w-7xl flex-1 items-start gap-10 px-4 pt-6 pb-32 sm:px-6 lg:grid-cols-[1fr_20rem] lg:pt-10">
+        <main key={q.id} className="mx-auto w-full max-w-3xl animate-rise">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p className="text-sm font-semibold tabular-nums">Question {index + 1} <span className="font-normal text-muted-foreground">of {questions.length}</span></p>
+            <p className="flex flex-wrap gap-1.5"><Tag tone="primary">{q.subject}</Tag><Tag>{q.topic}</Tag></p>
           </div>
+          <h1 ref={heading} tabIndex={-1} className="mt-5 mb-7 text-xl leading-relaxed font-semibold tracking-normal outline-none sm:text-2xl sm:leading-relaxed">{q.text}</h1>
+          <OptionList large name={q.id} options={q.options} value={q.selectedOption} onChange={(o) => update(q.id, { selectedOption: o })} disabled={locked} />
+          <Button variant="ghost" size="sm" className="mt-4 text-muted-foreground" disabled={!q.selectedOption || locked} onClick={() => update(q.id, { selectedOption: null })}><Eraser aria-hidden="true" />Clear answer</Button>
         </main>
-        <aside aria-label="Question sheet" className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-xl border bg-card p-4 lg:block"><h2 className="mb-4 text-lg font-semibold">Question sheet</h2>{palette}</aside>
+        <aside aria-label="Question sheet" className="sticky top-28 hidden max-h-[calc(100dvh-13rem)] overflow-y-auto rounded-xl border bg-card p-5 shadow-card lg:block"><h2 className="mb-4 text-base font-semibold">Question sheet</h2>{palette}</aside>
       </div>
 
       <nav aria-label="Question navigation" className="fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2.5">
-          <Button variant="outline" size="lg" className="flex-1 px-3 sm:flex-none" onClick={() => go(index - 1)} disabled={index === 0}><ChevronLeft aria-hidden="true" /><span className="max-[400px]:sr-only">Previous</span></Button>
-          <Button variant="outline" size="lg" aria-pressed={q.markedForReview} aria-label="Mark for review" disabled={submitting || timeUp} className={cn("px-3", q.markedForReview && "border-review bg-review-soft text-review-ink hover:bg-review-soft")} onClick={() => update(q.id, { markedForReview: !q.markedForReview })}>
-            <Flag aria-hidden="true" /><span className="hidden sm:inline">{q.markedForReview ? "Marked for review" : "Mark for review"}</span>
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
+          <Button variant="outline" size="lg" className="px-3.5 sm:px-5" onClick={() => go(index - 1)} disabled={index === 0}><ChevronLeft aria-hidden="true" /><span className="max-sm:sr-only">Previous</span></Button>
+          <Button variant="outline" size="lg" aria-pressed={q.markedForReview} aria-label="Mark for review" disabled={locked} className={cn("px-3.5 sm:px-5", q.markedForReview && "border-review bg-review-soft text-review-ink hover:border-review hover:bg-review-soft hover:text-review-ink dark:border-review dark:bg-review-soft")} onClick={() => update(q.id, { markedForReview: !q.markedForReview })}>
+            <Flag aria-hidden="true" className={cn(q.markedForReview && "fill-current")} /><span className="max-sm:hidden">{q.markedForReview ? "Marked for review" : "Mark for review"}</span>
           </Button>
-          <Button variant="outline" size="lg" className="px-3 lg:hidden" aria-label={`Open question sheet, question ${index + 1} of ${questions.length}`} onClick={() => setSheetOpen(true)}><LayoutGrid aria-hidden="true" /><span className="tabular-nums">{index + 1}/{questions.length}</span></Button>
-          <Button size="lg" className="flex-1 px-3 sm:ml-auto sm:flex-none sm:px-8" onClick={() => (index === questions.length - 1 ? setConfirmOpen(true) : go(index + 1))}>{index === questions.length - 1 ? "Finish" : "Next"}<ChevronRight aria-hidden="true" /></Button>
+          <Button variant="outline" size="lg" className="px-3.5 lg:hidden" aria-label={`Open question sheet, question ${index + 1} of ${questions.length}`} onClick={() => setSheetOpen(true)}><LayoutGrid aria-hidden="true" /><span className="tabular-nums">{index + 1}/{questions.length}</span></Button>
+          <Button size="lg" className="flex-1 px-4 sm:ml-auto sm:min-w-40 sm:flex-none" onClick={() => (last ? setConfirmOpen(true) : go(index + 1))}>{last ? "Finish" : "Next"}<ChevronRight aria-hidden="true" /></Button>
         </div>
       </nav>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent side="bottom" className="max-h-[80dvh] overflow-y-auto rounded-t-2xl p-4 pb-8"><SheetHeader className="p-0"><SheetTitle>Question sheet</SheetTitle></SheetHeader>{palette}</SheetContent>
+        <SheetContent side="bottom" className="max-h-[80dvh] overflow-y-auto rounded-t-2xl p-5 pb-8"><SheetHeader className="p-0"><SheetTitle className="font-semibold">Question sheet</SheetTitle></SheetHeader><div>{palette}</div></SheetContent>
       </Sheet>
 
       <Dialog open={confirmOpen} onOpenChange={(o) => !submitting && setConfirmOpen(o)}>
@@ -233,6 +217,9 @@ export function ExamRunner({ initial }: { initial: ExamSession }) {
               You answered {answered} of {questions.length}. {questions.length - answered > 0 && `${questions.length - answered} are blank. `}{review > 0 && `${review} still marked for review. `}You cannot change answers after this.
             </DialogDescription>
           </DialogHeader>
+          <dl className="grid grid-cols-3 gap-2 text-center">
+            {([["Answered", answered, "bg-secondary text-secondary-foreground"], ["Blank", questions.length - answered, "bg-muted"], ["For review", review, "bg-review-soft text-review-ink"]] as const).map(([l, n, c]) => <div key={l} className={cn("flex flex-col-reverse rounded-lg py-3", c)}><dt className="text-xs">{l}</dt><dd className="text-2xl font-bold tabular-nums">{n}</dd></div>)}
+          </dl>
           <DialogFooter>
             <Button variant="outline" disabled={submitting} onClick={() => setConfirmOpen(false)}>Keep working</Button>
             <Button disabled={submitting} onClick={() => finish(false)}>{submitting && <Spinner />}Submit exam</Button>

@@ -53,12 +53,14 @@ export const adminQuestionSchema = z
   .refine((q) => new Set([q.optionA, q.optionB, q.optionC, q.optionD].map((o) => o.toLowerCase())).size === 4, {
     message: "All four options must be different", path: ["optionD"],
   });
-export const adminQuestionQuerySchema = questionQuerySchema.extend({ status: z.enum(["active", "archived", "all"]).catch("active") });
+/** Table sorting. Unknown values fall back to the default order. */
+const sorting = <const T extends readonly [string, ...string[]]>(keys: T) => ({ sort: z.enum(keys).optional().catch(undefined), dir: z.enum(["asc", "desc"]).optional().catch(undefined) });
+export const adminQuestionQuerySchema = questionQuerySchema.extend({ status: z.enum(["active", "archived", "all"]).catch("active"), ...sorting(["question", "subject"]) });
 export const adminSubjectSchema = z.object({ name: z.string().trim().min(2, "Enter a name").max(120) });
 export const adminTopicSchema = adminSubjectSchema.extend({ subjectId: id });
-export const adminUserQuerySchema = z.object({ q: optionalText, plan: z.enum(["all", "FREE", "PRO"]).catch("all"), page });
+export const adminUserQuerySchema = z.object({ q: optionalText, plan: z.enum(["all", "FREE", "PRO"]).catch("all"), page, ...sorting(["name", "exams", "joined"]) });
 export const adminExamQuerySchema = z.object({
-  q: optionalText, status: z.enum(["all", "IN_PROGRESS", "SUBMITTED"]).catch("all"), mode: z.enum(["all", "FULL_MOCK", "QUICK_COMMUTE"]).catch("all"), page,
+  q: optionalText, status: z.enum(["all", "IN_PROGRESS", "SUBMITTED"]).catch("all"), mode: z.enum(["all", "FULL_MOCK", "QUICK_COMMUTE"]).catch("all"), page, ...sorting(["candidate", "started", "score"]),
 });
 export const adminSubscriptionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("grant"), days: z.number().int().min(1).max(3650) }),

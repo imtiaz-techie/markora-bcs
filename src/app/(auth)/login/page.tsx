@@ -11,9 +11,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const safeNext = next && /^\/(?![/\\])/.test(next) ? next : undefined;
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold">Log in</h1>
+      <h1 className="text-3xl font-bold">Welcome back</h1>
+      <p className="mt-2 mb-8 text-muted-foreground">Log in to pick up where you stopped.</p>
       <AuthForm mode="login" next={safeNext} />
-      <p className="mt-6 text-sm text-muted-foreground">New here? <Link href="/register" className="font-medium text-primary underline underline-offset-4">Create a free account</Link></p>
+      <p className="mt-8 text-sm text-muted-foreground">New here? <Link href="/register" className="font-semibold text-primary underline-offset-4 hover:underline">Create a free account</Link></p>
     </>
   );
 }

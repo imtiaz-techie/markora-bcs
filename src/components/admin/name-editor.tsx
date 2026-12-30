@@ -20,7 +20,7 @@ export function NameEditor({ kind, item, subjects }: Props) {
   const verb = item ? "Edit" : "Add";
   return (
     <>
-      <Button variant={item ? "outline" : "default"} size={item ? "sm" : "default"} disabled={subjects?.length === 0} onClick={() => setOpen(true)}>{item ? <Pencil aria-hidden="true" /> : <Plus aria-hidden="true" />}{item ? "Edit" : `Add ${kind}`}</Button>
+      <Button variant={item ? "ghost" : "default"} size={item ? "icon-sm" : "default"} aria-label={item ? "Edit" : undefined} disabled={subjects?.length === 0} onClick={() => setOpen(true)}>{item ? <Pencil aria-hidden="true" /> : <Plus aria-hidden="true" />}{!item && `Add ${kind}`}</Button>
       <Dialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
         <DialogContent>
           <DialogHeader><DialogTitle>{verb} {kind}</DialogTitle></DialogHeader>
@@ -44,9 +44,9 @@ export function NameRowActions(props: Required<Pick<Props, "item" | "kind">> & P
   const { run } = useAction();
   const { kind, item } = props;
   return (
-    <div className="flex justify-end gap-2">
+    <div className="flex justify-end gap-1">
       <NameEditor {...props} />
-      <ConfirmButton label="Delete" variant="ghost" icon={<Trash2 aria-hidden="true" />} title={`Delete “${item.name}”?`} description={kind === "subject" ? "Only a subject with no topics can be deleted." : "Only a topic with no questions can be deleted."} confirmLabel={`Delete ${kind}`}
+      <ConfirmButton label="Delete" variant="ghost" size="icon-sm" icon={<Trash2 aria-hidden="true" />} title={`Delete “${item.name}”?`} description={kind === "subject" ? "Only a subject with no topics can be deleted." : "Only a topic with no questions can be deleted."} confirmLabel={`Delete ${kind}`}
         onConfirm={() => run(() => apiFetch(`/api/admin/${kind}s/${item.id}`, "DELETE"), { success: `${kind === "subject" ? "Subject" : "Topic"} deleted.`, refresh: true })} />
     </div>
   );

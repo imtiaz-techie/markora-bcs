@@ -19,8 +19,8 @@ export default async function AdminResultsPage({ searchParams }: PageProps<"/adm
     <>
       <PageHeader title="Results" description={`${data.total} submitted ${data.total === 1 ? "exam" : "exams"}. Scores are calculated by the server and cannot be edited.`} />
       <FilterBar params={params} search="Search candidate" choices={[{ name: "mode", label: "Exam type", options: [{ value: "", label: "Both types" }, { value: "FULL_MOCK", label: MODE_LABEL.FULL_MOCK }, { value: "QUICK_COMMUTE", label: MODE_LABEL.QUICK_COMMUTE }] }]} />
-      {data.items.length ? <ExamTable rows={data.items} /> : <EmptyState icon={Trophy} title="No results yet" />}
-      <Pagination path="/admin/results" params={params} page={data.page} pages={data.pages} />
+      {data.items.length ? <ExamTable rows={data.items} sortState={{ path: "/admin/results", params }} /> : <EmptyState icon={Trophy} title="No results yet" />}
+      <Pagination path="/admin/results" params={params} page={data.page} pages={data.pages} total={data.total} />
     </>
   );
 }

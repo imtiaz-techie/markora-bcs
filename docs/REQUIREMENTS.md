@@ -5,7 +5,7 @@ Status: **Done** means implemented and covered by the test named. Suites: U = `t
 | # | Requirement | Where | Status and test |
 | --- | --- | --- | --- |
 | 1 | Existing project analysed | The folder was empty, so this is a new project | Done |
-| 3 | Public, student and admin pages | `src/app/(marketing)`, `(auth)`, `dashboard`, `admin`, `exam` | Done. B opens every section at 360 px and 1280 px |
+| 3 | Public, student and admin pages | `src/app/(marketing)`, `(auth)`, `dashboard`, `admin`, `exam` | Done. B opens every section and checks widths from 360 px to 1920 px |
 | 3 | Loading, empty, error and success states | `loading.tsx`, `error.tsx`, `EmptyState`, toasts | Done. The error page has no automated test |
 | 4 | Registration, login, logout, sessions | `src/server/auth.ts` | Done. I `auth` |
 | 4 | Role checks on pages and API | `src/server/api.ts`, `requireAdmin` | Done. I `auth`, all admin endpoints |
@@ -14,7 +14,7 @@ Status: **Done** means implemented and covered by the test named. Suites: U = `t
 | 6 | CSV import, UTF-8, validation, no duplicates | `src/lib/question-import.ts`, `scripts/import-questions.ts` | Done. U `import`, I `admin` |
 | 6 | Official dataset loaded | `data/MARKORA_BCS_50_MCQ_Dataset.csv` | Done. 50 questions, 10 subjects. U `import` |
 | 6 | Answers hidden before submission | `publicQuestionSelect` | Done. I `exam` |
-| 7 | Two modes, navigation, review, palette | `src/components/exam-runner.tsx` | Done. B |
+| 7 | Two modes, navigation, review, palette | `src/components/exam/exam-runner.tsx` | Done. B |
 | 7 | **Full Mock with 100 questions** | `src/server/exams.ts` | **Limited by the bank.** Uses all 50 without repeats |
 | 7 | Marking +1 / −0.5 / 0 | `src/lib/scoring.ts` | Done. U `scoring`, I `exam` |
 | 7 | Server timer, refresh-safe, automatic submission | `src/server/exams.ts` | Done. I `exam`, B |

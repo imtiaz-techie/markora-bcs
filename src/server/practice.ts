@@ -29,3 +29,6 @@ export async function answerPractice(userId: string, questionId: string, selecte
     return { isCorrect, ...question, remaining: allowance.remaining === null ? null : allowance.remaining - 1 };
   });
 }
+
+/** Practice answers given so far, for the overview. */
+export const countPractised = (userId: string) => db.practiceAttempt.count({ where: { userId } });

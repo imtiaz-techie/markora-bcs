@@ -11,11 +11,27 @@ import { listSubscriptions, resolveAccess } from "./subscriptions";
 const PAGE = 20;
 const paged = <T,>(items: T[], total: number, page: number) => ({ items, total, page, pages: Math.max(1, Math.ceil(total / PAGE)) });
 const window = (page: number) => ({ skip: (page - 1) * PAGE, take: PAGE });
+type Sorted<K extends string> = { sort?: K; dir?: "asc" | "desc" };
 const activePro = (now = new Date()): Prisma.SubscriptionWhereInput => ({ status: "ACTIVE", startsAt: { lte: now }, expiresAt: { gt: now } });
+
+const ACTIVITY_DAYS = 14;
+/** Counts per Bangladesh day, with the quiet days filled in as zero. */
+async function getActivity() {
+  const first = new Date(startOfDhakaDay().getTime() - (ACTIVITY_DAYS - 1) * 86_400_000);
+  const [exams, users] = await Promise.all([
+    db.exam.findMany({ where: { submittedAt: { gte: first } }, select: { submittedAt: true } }),
+    db.user.findMany({ where: { role: "USER", createdAt: { gte: first } }, select: { createdAt: true } }),
+  ]);
+  const days = Array.from({ length: ACTIVITY_DAYS }, (_, i) => ({ date: new Date(first.getTime() + i * 86_400_000).toISOString(), exams: 0, signups: 0 }));
+  const dayOf = (d: Date) => days[Math.floor((d.getTime() - first.getTime()) / 86_400_000)];
+  for (const e of exams) { const d = dayOf(e.submittedAt!); if (d) d.exams++; }
+  for (const u of users) { const d = dayOf(u.createdAt); if (d) d.signups++; }
+  return days;
+}
 
 export async function getOverview() {
   await closeExpiredExams();
-  const [users, pro, questions, archived, exams, running, today, avg, recent, bySubject] = await Promise.all([
+  const [users, pro, questions, archived, exams, running, today, avg, recent, bySubject, passed, activity] = await Promise.all([
     db.user.count({ where: { role: "USER" } }),
     db.user.count({ where: { role: "USER", subscriptions: { some: activePro() } } }),
     db.question.count({ where: { isActive: true } }),
@@ -26,9 +42,12 @@ export async function getOverview() {
     db.result.aggregate({ _avg: { percentage: true } }),
     listExams({ status: "SUBMITTED", mode: "all", page: 1 }),
     db.subject.findMany({ orderBy: { name: "asc" }, select: { name: true, topics: { select: { _count: { select: { questions: { where: { isActive: true } } } } } } } }),
+    db.result.count({ where: { passed: true } }),
+    getActivity(),
   ]);
   return {
     users, pro, free: users - pro, questions, archived, exams, running, today, averagePercentage: avg._avg.percentage === null ? null : Number(avg._avg.percentage),
+    passRate: exams ? Math.round((passed / exams) * 100) : null, activity,
     recent: recent.items.slice(0, 6), questionsBySubject: bySubject.map((s) => ({ name: s.name, questions: s.topics.reduce((n, t) => n + t._count.questions, 0) })),
   };
 }
@@ -43,11 +62,13 @@ const adminQuestionSelect = {
 } satisfies Prisma.QuestionSelect;
 export type AdminQuestion = Prisma.QuestionGetPayload<{ select: typeof adminQuestionSelect }>;
 
-export async function listQuestions(f: QuestionFilter & { status: "active" | "archived" | "all"; page: number }) {
+export async function listQuestions(f: QuestionFilter & { status: "active" | "archived" | "all"; page: number } & Sorted<"question" | "subject">) {
+  const dir = f.dir ?? "asc";
+  const orderBy: Prisma.QuestionOrderByWithRelationInput[] = f.sort === "question" ? [{ text: dir }] : f.sort === "subject" ? [{ topic: { subject: { name: dir } } }, { topic: { name: dir } }, { id: "asc" }] : [{ createdAt: "desc" }, { id: "asc" }];
   const where = { ...questionWhere(f), ...(f.status !== "all" && { isActive: f.status === "active" }) };
   const [total, items] = await Promise.all([
     db.question.count({ where }),
-    db.question.findMany({ where, select: adminQuestionSelect, orderBy: [{ createdAt: "desc" }, { id: "asc" }], ...window(f.page) }),
+    db.question.findMany({ where, select: adminQuestionSelect, orderBy, ...window(f.page) }),
   ]);
   return paged(items, total, f.page);
 }
@@ -113,7 +134,9 @@ export async function deleteTopic(id: string) {
 }
 
 // Users and subscriptions
-export async function listUsers(f: { q?: string; plan: "all" | "FREE" | "PRO"; page: number }) {
+export async function listUsers(f: { q?: string; plan: "all" | "FREE" | "PRO"; page: number } & Sorted<"name" | "exams" | "joined">) {
+  const dir = f.dir ?? "asc";
+  const orderBy: Prisma.UserOrderByWithRelationInput[] = [f.sort === "name" ? { fullName: dir } : f.sort === "exams" ? { exams: { _count: dir } } : { createdAt: f.sort ? dir : "desc" }, { id: "asc" }];
   const now = new Date();
   const where: Prisma.UserWhereInput = {
     ...(f.q && { OR: [{ fullName: { contains: f.q, mode: "insensitive" } }, { email: { contains: f.q, mode: "insensitive" } }] }),
@@ -123,7 +146,7 @@ export async function listUsers(f: { q?: string; plan: "all" | "FREE" | "PRO"; p
   const [total, rows] = await Promise.all([
     db.user.count({ where }),
     db.user.findMany({
-      where, orderBy: { createdAt: "desc" }, ...window(f.page),
+      where, orderBy, ...window(f.page),
       select: { ...safeUserSelect, subscriptions: { orderBy: { expiresAt: "desc" }, take: 5 }, _count: { select: { exams: true } } },
     }),
   ]);
@@ -166,15 +189,17 @@ const toExamRow = (e: ExamRow) => ({
 });
 export type AdminExamRow = ReturnType<typeof toExamRow>;
 
-export async function listExams(f: { q?: string; status: "all" | "IN_PROGRESS" | "SUBMITTED"; mode: "all" | "FULL_MOCK" | "QUICK_COMMUTE"; page: number }) {
+export async function listExams(f: { q?: string; status: "all" | "IN_PROGRESS" | "SUBMITTED"; mode: "all" | "FULL_MOCK" | "QUICK_COMMUTE"; page: number } & Sorted<"candidate" | "started" | "score">) {
   await closeExpiredExams();
+  const dir = f.dir ?? "asc";
+  const orderBy: Prisma.ExamOrderByWithRelationInput[] = [f.sort === "candidate" ? { user: { fullName: dir } } : f.sort === "score" ? { result: { percentage: dir } } : { startedAt: f.sort ? dir : "desc" }, { id: "asc" }];
   const where: Prisma.ExamWhereInput = {
     ...(f.status !== "all" && { status: f.status }), ...(f.mode !== "all" && { mode: f.mode }),
     ...(f.q && { user: { OR: [{ fullName: { contains: f.q, mode: "insensitive" } }, { email: { contains: f.q, mode: "insensitive" } }] } }),
   };
   const [total, rows] = await Promise.all([
     db.exam.count({ where }),
-    db.exam.findMany({ where, orderBy: { startedAt: "desc" }, ...window(f.page), include: { result: true, user: { select: { id: true, fullName: true, email: true } } } }),
+    db.exam.findMany({ where, orderBy, ...window(f.page), include: { result: true, user: { select: { id: true, fullName: true, email: true } } } }),
   ]);
   return paged(rows.map(toExamRow), total, f.page);
 }

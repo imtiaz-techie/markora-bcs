@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Crown } from "lucide-react";
 import { PlanActions } from "@/components/admin/plan-actions";
 import { UserTable } from "@/components/admin/tables";
-import { EmptyState, LinkButton, PageHeader, Pagination, readParams } from "@/components/common";
+import { EmptyState, FilterTabs, LinkButton, PageHeader, Pagination, readParams } from "@/components/common";
 import { FilterBar } from "@/components/filter-bar";
 import { adminUserQuerySchema } from "@/lib/validation";
 import { listUsers } from "@/server/admin";
@@ -18,9 +18,9 @@ export default async function AdminSubscriptionsPage({ searchParams }: PageProps
   return (
     <>
       <PageHeader title="Subscriptions" description={`Pro is ৳${s.proPriceBdt} for ${s.proDurationDays} days.`}><LinkButton href="/admin/settings" variant="outline">Change plan settings</LinkButton></PageHeader>
-      <FilterBar params={params} search="Search name or email" choices={[{ name: "plan", label: "Plan", options: [{ value: "", label: "All plans" }, { value: "FREE", label: "Free" }, { value: "PRO", label: "Pro" }] }]} />
-      {data.items.length ? <UserTable rows={data.items} actions={(u) => <PlanActions userId={u.id} name={u.fullName} isPro={u.plan === "PRO"} defaultDays={s.proDurationDays} />} /> : <EmptyState icon={Crown} title="No users match" />}
-      <Pagination path="/admin/subscriptions" params={params} page={data.page} pages={data.pages} />
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 [&>div]:mb-0"><FilterTabs label="Plan" path="/admin/subscriptions" params={params} name="plan" options={[{ value: "", label: "All plans" }, { value: "FREE", label: "Free" }, { value: "PRO", label: "Pro" }]} /><FilterBar params={params} search="Search name or email" /></div>
+      {data.items.length ? <UserTable rows={data.items} sortState={{ path: "/admin/subscriptions", params }} actions={(u) => <PlanActions userId={u.id} name={u.fullName} isPro={u.plan === "PRO"} defaultDays={s.proDurationDays} />} /> : <EmptyState icon={Crown} title="No users match" />}
+      <Pagination path="/admin/subscriptions" params={params} page={data.page} pages={data.pages} total={data.total} />
     </>
   );
 }

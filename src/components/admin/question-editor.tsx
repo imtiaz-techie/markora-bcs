@@ -22,7 +22,7 @@ export function QuestionEditor({ taxonomy, question }: { taxonomy: Taxonomy; que
   const hasTopics = taxonomy.some((s) => s.topics.length);
   return (
     <>
-      <Button variant={question ? "outline" : "default"} size={question ? "sm" : "default"} disabled={!hasTopics} title={hasTopics ? undefined : "Add a subject and a topic first"} onClick={() => setOpen(true)}>{question ? <Pencil aria-hidden="true" /> : <Plus aria-hidden="true" />}{question ? "Edit" : "Add question"}</Button>
+      <Button variant={question ? "ghost" : "default"} size={question ? "icon-sm" : "default"} aria-label={question ? "Edit" : undefined} disabled={!hasTopics} title={question ? "Edit" : hasTopics ? undefined : "Add a subject and a topic first"} onClick={() => setOpen(true)}>{question ? <Pencil aria-hidden="true" /> : <Plus aria-hidden="true" />}{!question && "Add question"}</Button>
       <Dialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader><DialogTitle>{question ? "Edit question" : "Add question"}</DialogTitle><DialogDescription>{question ? "Past results keep their scores." : "Bangla and English are both fine."}</DialogDescription></DialogHeader>
@@ -52,9 +52,9 @@ export function QuestionEditor({ taxonomy, question }: { taxonomy: Taxonomy; que
 export function QuestionRowActions({ question, taxonomy }: { question: AdminQuestion; taxonomy: Taxonomy }) {
   const { run } = useAction();
   return (
-    <div className="flex gap-2">
+    <div className="flex justify-end gap-1">
       <QuestionEditor taxonomy={taxonomy} question={question} />
-      {question.isActive && <ConfirmButton label="Delete" variant="ghost" icon={<Trash2 aria-hidden="true" />} title="Delete this question?" description="If it was used in an exam it is archived instead, so past results stay correct." confirmLabel="Delete question"
+      {question.isActive && <ConfirmButton label="Delete" variant="ghost" size="icon-sm" icon={<Trash2 aria-hidden="true" />} title="Delete this question?" description="If it was used in an exam it is archived instead, so past results stay correct." confirmLabel="Delete question"
         onConfirm={() => run(() => apiFetch<{ outcome: string }>(`/api/admin/questions/${question.id}`, "DELETE"), { success: (d) => (d.outcome === "archived" ? "Question archived, because past exams use it." : "Question deleted."), refresh: true })} />}
     </div>
   );

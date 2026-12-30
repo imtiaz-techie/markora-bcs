@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { ExamRunner } from "@/components/exam-runner";
+import { ExamRunner } from "@/components/exam/exam-runner";
 import { requireUser } from "@/server/auth";
 import { db } from "@/server/db";
 import { ApiError } from "@/server/errors";
