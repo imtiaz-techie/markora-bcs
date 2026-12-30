@@ -5,24 +5,23 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-sheet: var(--sheet);
+  --color-sheet-line: var(--sheet-line);
+  --color-sheet-ink: var(--sheet-ink);
+  --color-correct: var(--correct);
+  --color-correct-ink: var(--correct-ink);
+  --color-correct-soft: var(--correct-soft);
+  --color-wrong: var(--wrong);
+  --color-wrong-ink: var(--wrong-ink);
+  --color-wrong-soft: var(--wrong-soft);
+  --color-blank: var(--blank);
+  --color-review: var(--review);
+  --color-review-ink: var(--review-ink);
+  --color-review-soft: var(--review-soft);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -49,82 +48,106 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --background: #f6f7fb;
+  --foreground: #141a2e;
+  --card: #ffffff;
+  --card-foreground: #141a2e;
+  --popover: #ffffff;
+  --popover-foreground: #141a2e;
+  --primary: #2344c4;
+  --primary-foreground: #ffffff;
+  --secondary: #e8ebf6;
+  --secondary-foreground: #1c2a63;
+  --muted: #eceef5;
+  --muted-foreground: #586078;
+  --accent: #e8ebf6;
+  --accent-foreground: #1c2a63;
+  --destructive: #b42318;
+  --border: #dde1ec;
+  --input: #c3c9da;
+  --ring: #2344c4;
+  /* The pink of a printed OMR answer sheet. Used only for sheet-like surfaces. */
+  --sheet: #fdf3f6;
+  --sheet-line: #eeb9c9;
+  --sheet-ink: #a62a52;
+  /* Answer states: chart fill, then the darker step used for text. */
+  --correct: #0b7a5e;
+  --correct-ink: #0a6650;
+  --correct-soft: #e3f4ee;
+  --wrong: #d9480f;
+  --wrong-ink: #a83608;
+  --wrong-soft: #fdece4;
+  --blank: #8b93a7;
+  --review: #b26a00;
+  --review-ink: #8a5200;
+  --review-soft: #fff2d9;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #0f1320;
+  --foreground: #e8ebf5;
+  --card: #171c2b;
+  --card-foreground: #e8ebf5;
+  --popover: #1c2233;
+  --popover-foreground: #e8ebf5;
+  --primary: #93a8ff;
+  --primary-foreground: #0f1531;
+  --secondary: #252d46;
+  --secondary-foreground: #dbe2ff;
+  --muted: #212739;
+  --muted-foreground: #a2aac1;
+  --accent: #252d46;
+  --accent-foreground: #dbe2ff;
+  --destructive: #ff8a7d;
+  --border: #2a3147;
+  --input: #465070;
+  --ring: #93a8ff;
+  --sheet: #251a26;
+  --sheet-line: #6b3a4d;
+  --sheet-ink: #f3a3bb;
+  --correct: #2fa57f;
+  --correct-ink: #6fd3b1;
+  --correct-soft: #14302b;
+  --wrong: #f0703a;
+  --wrong-ink: #ffa67f;
+  --wrong-soft: #3a2119;
+  --blank: #7b839a;
+  --review: #e0a13a;
+  --review-ink: #f3c274;
+  --review-soft: #352a14;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-background text-foreground;
   }
-  html {
-    @apply font-sans;
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  label:has(input:not(:disabled)) {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
