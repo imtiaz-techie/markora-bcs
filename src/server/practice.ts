@@ -4,13 +4,13 @@ import { db, type Tx } from "./db";
 import { notFound, proRequired } from "./errors";
 import { recordMisses } from "./mistakes";
 import { assertNoExamRunning } from "./questions";
-import { getSettings } from "./settings";
+import { loadSettings } from "./settings";
 import { lockUser, resolveAccess } from "./subscriptions";
 
 export async function getPracticeAllowance(userId: string, isPro: boolean, client: Tx = db) {
   const used = await client.practiceAttempt.count({ where: { userId, createdAt: { gte: startOfDhakaDay() } } });
   if (isPro) return { limit: null, used, remaining: null };
-  const { freeDailyPracticeLimit: limit } = await getSettings();
+  const { freeDailyPracticeLimit: limit } = await loadSettings(client);
   return { limit, used, remaining: Math.max(0, limit - used) };
 }
 

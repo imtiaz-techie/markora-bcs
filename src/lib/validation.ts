@@ -34,7 +34,7 @@ const page = z.coerce.number().int().min(1).max(10_000).catch(1);
 const optionalText = z.string().trim().max(120).optional().transform((v) => v || undefined);
 export const questionQuerySchema = z.object({ subjectId: optionalText, topicId: optionalText, q: optionalText, page });
 export const mistakeQuerySchema = z.object({
-  subjectId: optionalText, topicId: optionalText, status: z.enum(["all", "unmastered", "mastered"]).catch("unmastered"), page,
+  subjectId: optionalText, topicId: optionalText, q: optionalText, status: z.enum(["all", "unmastered", "mastered"]).catch("unmastered"), page,
 });
 
 // Admin

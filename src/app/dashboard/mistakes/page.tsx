@@ -26,7 +26,7 @@ export default async function MistakesPage({ searchParams }: PageProps<"/dashboa
       {!data.isPro && (data.counts.hidden > 0 || data.allowance.remaining === 0) && (
         <div className="mb-5"><ProGate title={data.allowance.remaining === 0 ? "You have used today's free retries" : `${data.counts.hidden} older ${data.counts.hidden === 1 ? "mistake is" : "mistakes are"} locked`}>Pro opens the whole vault with unlimited retries.</ProGate></div>
       )}
-      <FilterBar params={params} taxonomy={taxonomy} choices={[{ name: "status", label: "Status", options: [{ value: "", label: "Not mastered" }, { value: "mastered", label: "Mastered" }, { value: "all", label: "All" }] }]} />
+      <FilterBar params={params} taxonomy={taxonomy} search="Search your mistakes" choices={[{ name: "status", label: "Status", options: [{ value: "", label: "Not mastered" }, { value: "mastered", label: "Mastered" }, { value: "all", label: "All" }] }]} />
       {data.items.length ? (
         <><MistakeList key={JSON.stringify(filter)} items={data.items} streak={data.masteryStreak} canExplain={data.isPro} disabled={data.allowance.remaining === 0 || Boolean(running)} /><Pagination path="/dashboard/mistakes" params={params} page={data.page} pages={data.pages} /></>
       ) : data.counts.all === 0 ? (

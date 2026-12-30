@@ -5,7 +5,7 @@ import type { OptionKey } from "@/lib/types";
 import { db, type Tx } from "./db";
 import { notFound, proRequired } from "./errors";
 import { assertNoExamRunning, PAGE_SIZE, publicQuestionSelect, questionWhere, toPublicQuestion, type QuestionFilter } from "./questions";
-import { getSettings } from "./settings";
+import { loadSettings } from "./settings";
 import { getAccess, lockUser, resolveAccess } from "./subscriptions";
 
 /**
@@ -27,7 +27,7 @@ const vaultOrder = [{ lastMissedAt: "desc" }, { id: "asc" }] satisfies Prisma.Mi
 /** Free accounts work with their most recent mistakes only. Null means no restriction. */
 async function visibleIds(userId: string, isPro: boolean, client: Tx = db): Promise<string[] | null> {
   if (isPro) return null;
-  const { freeVaultVisibleLimit } = await getSettings();
+  const { freeVaultVisibleLimit } = await loadSettings(client);
   const rows = await client.mistakeVault.findMany({ where: { userId }, orderBy: vaultOrder, take: freeVaultVisibleLimit, select: { id: true } });
   return rows.map((r) => r.id);
 }
@@ -35,7 +35,7 @@ async function visibleIds(userId: string, isPro: boolean, client: Tx = db): Prom
 export async function getRetryAllowance(userId: string, isPro: boolean, client: Tx = db) {
   const used = await client.mistakeRetry.count({ where: { mistake: { userId }, createdAt: { gte: startOfDhakaDay() } } });
   if (isPro) return { limit: null, used, remaining: null };
-  const { freeDailyRetryLimit: limit } = await getSettings();
+  const { freeDailyRetryLimit: limit } = await loadSettings(client);
   return { limit, used, remaining: Math.max(0, limit - used) };
 }
 

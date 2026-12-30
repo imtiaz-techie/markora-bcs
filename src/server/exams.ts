@@ -5,7 +5,7 @@ import { db, type Tx } from "./db";
 import { ApiError, notFound, proRequired } from "./errors";
 import { recordMisses } from "./mistakes";
 import { publicQuestionSelect, toPublicQuestion } from "./questions";
-import { getSettings } from "./settings";
+import { loadSettings } from "./settings";
 import { lockUser, resolveAccess } from "./subscriptions";
 
 type LockedExam = { id: string; userId: string; status: "IN_PROGRESS" | "SUBMITTED"; startedAt: Date; expiresAt: Date };
@@ -90,7 +90,7 @@ async function pickQuestions(tx: Tx, count: number): Promise<string[]> {
 
 export type ExamAllowance = { limit: number | null; used: number; remaining: number | null; period: "day" | "month" };
 export async function getExamAllowance(userId: string, mode: ExamModeKey, isPro: boolean, client: Tx = db): Promise<ExamAllowance> {
-  const s = await getSettings();
+  const s = await loadSettings(client);
   const period = mode === "FULL_MOCK" ? "month" : "day";
   const since = period === "month" ? startOfDhakaMonth() : startOfDhakaDay();
   const used = await client.exam.count({ where: { userId, mode, startedAt: { gte: since } } });
@@ -101,7 +101,7 @@ export async function getExamAllowance(userId: string, mode: ExamModeKey, isPro:
 
 export async function startExam(userId: string, mode: ExamModeKey) {
   await closeExpiredExams(userId);
-  const s = await getSettings();
+  const s = await loadSettings(db);
   return db.$transaction(async (tx) => {
     await lockUser(tx, userId);
     const running = await tx.exam.findFirst({ where: { userId, status: "IN_PROGRESS" }, select: { id: true, mode: true } });
