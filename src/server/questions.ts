@@ -110,7 +110,7 @@ export async function importQuestions(rows: ImportRow[], options: { archiveMissi
       report.archived = count;
     }
     return report;
-  }, { timeout: 120_000 });
+  }, { timeout: 600_000 });
 }
 
 /** Everything about one question, answer included. Only for use after answering, or by admins. */
